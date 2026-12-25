@@ -37,11 +37,24 @@ def choose_folder():
     return folder
 
 
+def check_line(line):
+    """Refuse anything the gate would refuse, before writing.
+
+    The gate takes UTF-8 text of 1 to 159 characters, not only
+    white space, and the bounty wants a single line, so a line
+    break anywhere in the text is a mistake worth stopping for.
+    """
+    if not line:
+        raise ValueError("the last line is empty")
+    if len(line) >= 160:
+        raise ValueError("the last line runs past 159 characters")
+    if "\n" in line or "\r" in line:
+        raise ValueError("the last line must stay on one line")
+    return line
+
+
 def main():
-    line = LAST_LINE.strip()
-    # The gate takes UTF-8 text of 1 to 159 characters, one line.
-    assert 1 <= len(line) < 160, len(line)
-    assert "\n" not in line, "one line only"
+    line = check_line(LAST_LINE.strip())
     path = os.path.join(choose_folder(), "entry.txt")
     with open(path, "w", encoding="utf-8") as handle:
         handle.write(line + "\n")
